@@ -4,10 +4,8 @@ project(QuadrupedRobot8_2 CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Приложение части (демо перемещения), собирается вместе с тестами
 add_executable(robot main.cpp robot.cpp)
 
-# ---------- Тесты: googletest + fixture (TEST_F) ----------
 enable_testing()
 include(FetchContent)
 
@@ -17,12 +15,8 @@ FetchContent_Declare(
     GIT_TAG        v1.14.0
 )
 
-# Для Windows: чтобы gtest не перезаписывал настройки компилятора
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 
-# Чтобы не качать gtest заново, можно указать на уже скачанный исходник,
-# например:
-#   cmake -S . -B build -DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<path>/googletest-src
 FetchContent_MakeAvailable(googletest)
 
 add_executable(robot_tests tests.cpp robot.cpp)

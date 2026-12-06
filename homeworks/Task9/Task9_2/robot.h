@@ -1,25 +1,16 @@
 #pragma once
-#include "admin.h"   // нужен полный тип: friend объявляется методу Administrator::...
+#include "admin.h"
 
 #include <iostream>
 #include <string>
 
-// Задание 9.II: класс Administrator содержит функции, дружественные к
-// QuadrupedRobot. Дружба объявлена ПО КОНКРЕТНЫМ МЕТОДАМ (не классу целиком),
-// поэтому доступ к приватному получают только они — и только к части полей.
-//
-//   Administrator::setModel()          -> приватное поле model
-//   Administrator::assignRegistration() -> поля model + id (несколько, но НЕ все)
-//
-// Остальные методы администратора (report, renamePublicly) видят только
-// public-часть: они объявлены без friend.
 class QuadrupedRobot {
 private:
     static int objectCount;
     static int nextUid;
 
     int uid;
-    std::string id;              // публичного сеттера нет
+    std::string id;
     std::string name;
     double batteryLevel;
     std::string currentCommand;
@@ -28,7 +19,6 @@ private:
     static const int DAYS = 10;
     double* last10;
 
-    // 9.II: название модели — приватное поле класса
     std::string model;
 
     static std::string normalizeName(const std::string& n);
@@ -73,8 +63,6 @@ public:
     void setTodayDistance(double d);
     void setLast10(const double* arr);
 
-    // 9.II: дружба объявлена конкретным методам класса Administrator.
-    // Доступ к приватному получает только они, а не весь класс.
     friend void Administrator::setModel(QuadrupedRobot& r,
                                         const std::string& model);
     friend void Administrator::assignRegistration(QuadrupedRobot& r,

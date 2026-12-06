@@ -1,13 +1,6 @@
 #pragma once
 #include <string>
 
-// Задание 7.IV: функции нормализации больше НЕ "исправляют" данные,
-// а генерируют исключения, если значения выходят за рабочий диапазон.
-//  - пустое имя            -> std::invalid_argument
-//  - заряд вне [0..100]    -> std::out_of_range
-//  - отрицательная дистанция -> std::invalid_argument
-//  - пустой id             -> std::invalid_argument
-// В main данные вводятся пользователем; при исключении ввод повторяется.
 class QuadrupedRobot {
 private:
     static int objectCount;
@@ -23,7 +16,6 @@ private:
     static const int DAYS = 10;
     double* last10;
 
-    // нормализация с генерацией исключений
     static std::string normalizeName(const std::string& n);
     static double normalizeBattery(double b);
     static double normalizeDistance(double d);
@@ -43,7 +35,6 @@ public:
     QuadrupedRobot& operator=(const QuadrupedRobot& o);
     ~QuadrupedRobot();
 
-    // публичная проверка данных без создания объекта (для повторного ввода в main)
     static void validateArgs(const std::string& name, double battery, double dist);
 
     void printRobot() const;

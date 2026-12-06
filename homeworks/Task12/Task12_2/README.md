@@ -23,9 +23,9 @@ double stepBatteryCost() const override;
 
 ```
 clang-doc homeworks/Task12/Task12_1/robot.cpp ^
-          homeworks/Task12/Task12_1/quadruped_robot.cpp ^
-          homeworks/Task12/Task12_1/cargo_quadruped_robot.cpp ^
-          homeworks/Task12/Task12_1/autonomous_cargo_quadruped_robot.cpp ^
+          homeworks/Task12/Task12_1/quad.cpp ^
+          homeworks/Task12/Task12_1/cargo.cpp ^
+          homeworks/Task12/Task12_1/auto_cargo.cpp ^
           --format=md --output=homeworks/Task12/Task12_2/clangdoc ^
           --extra-arg=--target=x86_64-pc-windows-msvc --extra-arg=-std=c++17
 ```
@@ -46,20 +46,22 @@ clang-doc homeworks/Task12/Task12_1/robot.cpp ^
 
 ## Что получилось
 
+Имена страниц классов в сохранённой копии сокращены.
+
 | Файл | Содержимое |
 |---|---|
 | `clangdoc/index.md`, `clangdoc/GlobalNamespace/index.md` | указатель классов иерархии |
 | `clangdoc/GlobalNamespace/Robot.md` | абстрактная вершина: `move()` как pure virtual, protected-помощники, контракт исключений |
-| `clangdoc/GlobalNamespace/QuadrupedRobot.md` | п.2 |
-| `clangdoc/GlobalNamespace/CargoQuadrupedRobot.md` | п.3 |
-| `clangdoc/GlobalNamespace/AutonomousCargoQuadrupedRobot.md` | п.4 |
+| `clangdoc/GlobalNamespace/quad.md` | п.2 |
+| `clangdoc/GlobalNamespace/cargo.md` | п.3 |
+| `clangdoc/GlobalNamespace/auto_cargo.md` | п.4 |
 | `clangdoc/all_files.md` | всё одним файлом |
 
-Фрагмент сгенерированного `CargoQuadrupedRobot.md`:
+Фрагмент сгенерированного `cargo.md`:
 
 ```markdown
 # class CargoQuadrupedRobot
-*Defined at homeworks\Task12\Task12_1\cargo_quadruped_robot.h#8*
+*Defined at homeworks\Task12\Task12_1\cargo.h#8*
 
 **brief** Грузовой квадропедальный робот — прямой наследник QuadrupedRobot.
  Своя реализация move(): тот же шаг, но расход заряда зависит от массы груза…

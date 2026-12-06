@@ -7,8 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(robot
     main.cpp
     robot.cpp
-    cargo_robot.cpp
-    autonomous_cargo_robot.cpp)
+    cargo.cpp
+    auto_cargo.cpp)
 
 if(MSVC)
     target_compile_options(robot PRIVATE /W4)

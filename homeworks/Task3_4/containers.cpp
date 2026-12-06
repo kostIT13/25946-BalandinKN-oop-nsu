@@ -29,10 +29,10 @@ R mode_average(const T& a, const T& b) {
 }
 
 int main() {
-    constexpr std::size_t M = 14;   // длина контейнеров
-    constexpr int N = 2;            // диапазон [-N, N]
-    typedef double T1;              // тип входных элементов
-    typedef int    T2;              // тип результата
+    constexpr std::size_t M = 14;
+    constexpr int N = 2;
+    typedef double T1;
+    typedef int    T2;
 
     std::mt19937 gen(std::random_device{}());
     std::uniform_real_distribution<T1> dist(-N, N);
@@ -53,10 +53,10 @@ int main() {
         deq.push_back(v);
     }
 
-    std::vector<T2> vecRes(M);   // из array  -> vector
-    std::list<T2>   listRes;     // из vector -> list
-    std::deque<T2>  deqRes;      // из list   -> deque
-    std::vector<T2> vecRes2;     // из deque  -> vector
+    std::vector<T2> vecRes(M);
+    std::list<T2>   listRes;
+    std::deque<T2>  deqRes;
+    std::vector<T2> vecRes2;
 
     for (std::size_t i = 0; i < arr.size(); ++i)
         vecRes[i] = mode_average<T2>(arr[i], secondArg);

@@ -27,8 +27,6 @@ TEST(AverageLongTest, BigValues) {
               2'000'000'000LL);
 }
 
-// Разница EXPECT / ASSERT видна только здесь: каждый макрос падает намеренно,
-// маркеры после них показывают, докуда дошло тело теста.
 TEST(AssertVsExpect, ExpectKeepsGoing) {
     EXPECT_EQ(ordinary::average<int>(5, 5), 99) << "EXPECT check #1";
     std::cout << ">>> тело живёт после падения #1\n";
@@ -40,6 +38,6 @@ TEST(AssertVsExpect, ExpectKeepsGoing) {
 
 TEST(AssertVsExpect, AssertStopsImmediately) {
     ASSERT_EQ(ordinary::average<int>(5, 5), 99) << "ASSERT check #1";
-    std::cout << ">>> ЭТА СТРОКА НЕ ВЫПОЛНИТСЯ\n";
-    ADD_FAILURE() << "ЭТА ПРОВЕРКА Тоже НЕ ВЫПОЛНИТСЯ";
+    std::cout << ">>> эта строка не выполнится\n";
+    ADD_FAILURE() << "эта проверка тоже не выполнится";
 }

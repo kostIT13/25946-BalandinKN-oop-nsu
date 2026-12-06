@@ -1,7 +1,6 @@
 #include "robot.h"
 #include <stdexcept>
 
-// ---------- нормализация ----------
 std::string QuadrupedRobot::normalizeName(const std::string& n) {
     return n.empty() ? "Unnamed" : n;
 }
@@ -19,7 +18,6 @@ void QuadrupedRobot::checkId(const std::string& id) const {
         throw std::invalid_argument("id must not be empty");
 }
 
-// ---------- конструкторы ----------
 QuadrupedRobot::QuadrupedRobot()
     : id("R0"), name("Unnamed"), batteryLevel(100.0),
       currentCommand("idle"), todayDistance(0.0), last10(new double[DAYS])
@@ -66,7 +64,6 @@ QuadrupedRobot::~QuadrupedRobot() {
     delete[] last10;
 }
 
-// ---------- геттеры (все const) ----------
 const std::string& QuadrupedRobot::getId() const { return id; }
 const std::string& QuadrupedRobot::getName() const { return name; }
 double QuadrupedRobot::getBatteryLevel() const { return batteryLevel; }
@@ -75,7 +72,6 @@ double QuadrupedRobot::getTodayDistance() const { return todayDistance; }
 const double* QuadrupedRobot::getLast10() const { return last10; }
 int QuadrupedRobot::getDays() { return DAYS; }
 
-// ---------- сеттеры (с нормализацией) ----------
 void QuadrupedRobot::setName(const std::string& n) { name = normalizeName(n); }
 void QuadrupedRobot::setBatteryLevel(double b) { batteryLevel = normalizeBattery(b); }
 void QuadrupedRobot::setCurrentCommand(const std::string& c) { currentCommand = c; }

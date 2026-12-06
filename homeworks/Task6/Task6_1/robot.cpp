@@ -2,11 +2,13 @@
 #include <iostream>
 #include <stdexcept>
 
-void QuadrupedRobot::check(const std::string& id, const std::string& name,
-                           double d, const std::vector<double>& v) {
+void QuadrupedRobot::check(const std::string& id, const std::string& name, double d, const std::vector<double>& v) {
     if (id.empty() || name.empty() || d < 0)
         throw std::invalid_argument("bad args");
-    for (double x : v) if (x < 0) throw std::invalid_argument("bad dist");
+    for (double x : v) {
+        if (x < 0) 
+            throw std::invalid_argument("bad dist");
+    }
 }
 
 QuadrupedRobot::QuadrupedRobot()
@@ -14,10 +16,9 @@ QuadrupedRobot::QuadrupedRobot()
     std::cout << "default constructor\n";
 }
 
-QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name,
-                               double dist, const std::vector<double>& last10)
-    : id(id), name(name), todayDistance(dist), last10(last10) {
-    check(id, name, dist, last10);
+QuadrupedRobot::QuadrupedRobot(const std::string& newId, const std::string& newName, double dist, const std::vector<double>& last10)
+    : id(newId), name(newName), todayDistance(dist), last10(last10) {
+    check(newId, newName, dist, last10);
     std::cout << "initialization constructor\n";
 }
 
@@ -29,7 +30,7 @@ QuadrupedRobot::QuadrupedRobot(const QuadrupedRobot& o)
 QuadrupedRobot& QuadrupedRobot::operator=(const QuadrupedRobot& o) {
     std::cout << "assignment operator\n";
     if (this != &o) {
-        const_cast<std::string&>(id) = o.id;
+        id = o.id;                  
         name = o.name;
         todayDistance = o.todayDistance;
         last10 = o.last10;

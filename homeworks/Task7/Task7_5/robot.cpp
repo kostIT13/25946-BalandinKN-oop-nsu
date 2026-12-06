@@ -1,12 +1,10 @@
 #include "robot.h"
 #include <stdexcept>
 
-// ---------- статические поля ----------
 int QuadrupedRobot::objectCount = 0;
 int QuadrupedRobot::nextUid = 1;
 const std::string QuadrupedRobot::class_name = "QuadrupedRobot";
 
-// ---------- нормализация ----------
 std::string QuadrupedRobot::normalizeName(const std::string& n) {
     return n.empty() ? "Unnamed" : n;
 }
@@ -29,13 +27,11 @@ void QuadrupedRobot::printMsg(const std::string& what) const {
               << " | objects: " << objectCount << "\n";
 }
 
-// ---------- статические методы ----------
 int QuadrupedRobot::getObjectCount() { return objectCount; }
 void QuadrupedRobot::print_count() {
     std::cout << "  " << class_name << " count: " << objectCount << "\n";
 }
 
-// ---------- конструкторы ----------
 QuadrupedRobot::QuadrupedRobot()
     : uid(nextUid++), id("R" + std::to_string(uid)),
       name("Unnamed"), batteryLevel(100.0),
@@ -92,7 +88,6 @@ QuadrupedRobot::~QuadrupedRobot() {
     printMsg("destructor");
 }
 
-// ---------- печать ----------
 void QuadrupedRobot::printRobot() const {
     std::cout << "  QuadrupedRobot: id=" << id << " name=" << name
               << " battery=" << batteryLevel
@@ -100,7 +95,6 @@ void QuadrupedRobot::printRobot() const {
               << " today=" << todayDistance << " km\n";
 }
 
-// ---------- геттеры ----------
 int QuadrupedRobot::getUid() const { return uid; }
 const std::string& QuadrupedRobot::getId() const { return id; }
 const std::string& QuadrupedRobot::getName() const { return name; }
@@ -110,7 +104,6 @@ double QuadrupedRobot::getTodayDistance() const { return todayDistance; }
 const double* QuadrupedRobot::getLast10() const { return last10; }
 int QuadrupedRobot::getDays() { return DAYS; }
 
-// ---------- сеттеры ----------
 void QuadrupedRobot::setName(const std::string& n) { name = normalizeName(n); }
 void QuadrupedRobot::setBatteryLevel(double b) { batteryLevel = normalizeBattery(b); }
 void QuadrupedRobot::setCurrentCommand(const std::string& c) { currentCommand = c; }
@@ -120,8 +113,6 @@ void QuadrupedRobot::setLast10(const double* arr) {
         last10[i] = arr ? normalizeDistance(arr[i]) : 0.0;
 }
 
-// ---------- 7.V: оператор вывода ----------
-// Выводит основную информацию: имя класса, uid, поля, текущее количество объектов.
 std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r) {
     return os << "QuadrupedRobot#" << r.uid
               << " {id=" << r.id
@@ -133,9 +124,6 @@ std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r) {
               << ", alive=" << QuadrupedRobot::objectCount << "]";
 }
 
-// ---------- 7.V: оператор ввода ----------
-// Строго ограничен 4 параметрами: name battery command distance
-// (id генерируется автоматически, last10 заполняется нулями).
 std::istream& operator>>(std::istream& is, QuadrupedRobot& r) {
     std::string name, command;
     double battery, dist;
@@ -144,7 +132,7 @@ std::istream& operator>>(std::istream& is, QuadrupedRobot& r) {
     if (!(is >> command)) return is;
     if (!(is >> dist))    return is;
 
-    r.name = QuadrupedRobot::normalizeName(name);            // нормализация при вводе
+    r.name = QuadrupedRobot::normalizeName(name);
     r.batteryLevel = QuadrupedRobot::normalizeBattery(battery);
     r.currentCommand = command;
     r.todayDistance = QuadrupedRobot::normalizeDistance(dist);

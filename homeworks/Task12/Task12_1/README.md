@@ -6,9 +6,9 @@
 | Пункт | Класс | Наследует | Реализация `move()` |
 |---|---|---|---|
 | п.1 | `Robot` (`robot`) | — | `virtual void move() = 0;` — чистая виртуальная |
-| п.2 | `QuadrupedRobot` (`quadruped_robot`) | `Robot` | шаг галопом, расход 1% |
-| п.3 | `CargoQuadrupedRobot` (`cargo_quadruped_robot`) | `QuadrupedRobot` | шаг с грузом, расход зависит от массы |
-| п.4 | `AutonomousCargoQuadrupedRobot` (`autonomous_cargo_quadruped_robot`) | `CargoQuadrupedRobot` | автономный марш, пока не кончится запас хода |
+| п.2 | `QuadrupedRobot` (`quad`) | `Robot` | шаг галопом, расход 1% |
+| п.3 | `CargoQuadrupedRobot` (`cargo`) | `QuadrupedRobot` | шаг с грузом, расход зависит от массы |
+| п.4 | `AutonomousCargoQuadrupedRobot` (`auto_cargo`) | `CargoQuadrupedRobot` | автономный марш, пока не кончится запас хода |
 
 ```
 Robot  (абстрактный: move() = 0)
@@ -38,7 +38,7 @@ public:
 - `move() = 0` делает класс абстрактным: `Robot r;` и `new Robot(...)` — ошибка
   компиляции (`cannot declare variable 'r' to be of abstract type 'Robot'`);
 - **любой** потомок, не переопределивший `move()`, сам остаётся абстрактным —
-  в `not_allowed_example.cpp` есть `SilentRobot : public Robot` без `move()`, и
+  в `invalid.cpp` есть `SilentRobot : public Robot` без `move()`, и
   его создание не собирается. То есть контракт «уметь двигаться» язык требует
   соблюдать, а не оставляет на словах;
 - деструктор виртуальный: иначе `delete` через `Robot*` не вызвал бы деструктор
@@ -125,10 +125,10 @@ homeworks\Task12\Task12_1\build\robot.exe
 
 Собрано MinGW (g++ 6.3.0, `-Wall -Wextra`) без предупреждений.
 
-`not_allowed_example.cpp` в сборку не входит — он обязан падать:
+`invalid.cpp` в сборку не входит — он обязан падать:
 
 ```
-g++ -std=c++17 -fsyntax-only -I. not_allowed_example.cpp
+g++ -std=c++17 -fsyntax-only -I. invalid.cpp
 cannot declare variable 'r' to be of abstract type 'Robot'
 cannot declare variable 'silent' to be of abstract type 'SilentRobot'
 'static double Robot::normalizeBattery(double)' is protected within this context

@@ -5,7 +5,6 @@
 
 const int QuadrupedRobot::DAYS;
 
-// ---------- нормализация ----------
 std::string QuadrupedRobot::normalizeName(const std::string& n) {
     return n.empty() ? "Unnamed" : n;
 }
@@ -23,7 +22,6 @@ void QuadrupedRobot::checkId(const std::string& id) const {
         throw std::invalid_argument("id must not be empty");
 }
 
-// ---------- конструкторы ----------
 QuadrupedRobot::QuadrupedRobot()
     : id("R0"),
       name("Unnamed"),
@@ -36,9 +34,7 @@ QuadrupedRobot::QuadrupedRobot()
     std::cout << "default constructor\n";
 }
 
-QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name,
-                               double battery, const std::string& command,
-                               double dist, const double* last10Arr)
+QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name, double battery, const std::string& command, double dist, const double* last10Arr)
     : id(id),
       name(normalizeName(name)),
       batteryLevel(normalizeBattery(battery)),
@@ -64,7 +60,6 @@ QuadrupedRobot::QuadrupedRobot(const QuadrupedRobot& o)
     std::cout << "copy constructor\n";
 }
 
-// ---------- оператор присваивания (с защитой от самоприсваивания) ----------
 QuadrupedRobot& QuadrupedRobot::operator=(const QuadrupedRobot& o) {
     std::cout << "assignment operator\n";
     if (this != &o) {
@@ -78,13 +73,11 @@ QuadrupedRobot& QuadrupedRobot::operator=(const QuadrupedRobot& o) {
     return *this;
 }
 
-// ---------- деструктор ----------
 QuadrupedRobot::~QuadrupedRobot() {
     delete[] last10;
     std::cout << "destructor\n";
 }
 
-// ---------- геттеры ----------
 const std::string& QuadrupedRobot::getId() const { return id; }
 const std::string& QuadrupedRobot::getName() const { return name; }
 double QuadrupedRobot::getBatteryLevel() const { return batteryLevel; }
@@ -93,7 +86,6 @@ double QuadrupedRobot::getTodayDistance() const { return todayDistance; }
 const double* QuadrupedRobot::getLast10() const { return last10; }
 int QuadrupedRobot::getDays() { return DAYS; }
 
-// ---------- сеттеры ----------
 void QuadrupedRobot::setName(const std::string& n) { name = normalizeName(n); }
 void QuadrupedRobot::setBatteryLevel(double b) { batteryLevel = normalizeBattery(b); }
 void QuadrupedRobot::setCurrentCommand(const std::string& c) { currentCommand = c; }

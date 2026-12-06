@@ -3,7 +3,6 @@
 #include <stdexcept>
 #include <utility>
 
-// ---------- статические поля ----------
 int QuadrupedRobot::objectCount = 0;
 int QuadrupedRobot::nextUid = 1;
 const std::string QuadrupedRobot::class_name = "QuadrupedRobot";
@@ -16,7 +15,6 @@ int QuadrupedRobot::heapAllocs = 0;
 int QuadrupedRobot::heapFrees = 0;
 int QuadrupedRobot::liveBuffers = 0;
 
-// ---------- нормализация ----------
 std::string QuadrupedRobot::normalizeName(const std::string& n) {
     return n.empty() ? "Unnamed" : n;
 }
@@ -39,7 +37,6 @@ void QuadrupedRobot::printMsg(const std::string& what) const {
               << " | objects: " << objectCount << "\n";
 }
 
-// ---------- владение буфером ----------
 void QuadrupedRobot::releaseBuffer() {
     if (last10) {
         delete[] last10;
@@ -58,7 +55,6 @@ void QuadrupedRobot::ensureBuffer() {
     }
 }
 
-// ---------- статические методы ----------
 int QuadrupedRobot::getObjectCount() { return objectCount; }
 void QuadrupedRobot::print_count() {
     std::cout << "  " << class_name << " count: " << objectCount << "\n";
@@ -78,7 +74,6 @@ void QuadrupedRobot::printStats() {
               << " | delete[]=" << heapFrees << "\n";
 }
 
-// ---------- конструкторы ----------
 QuadrupedRobot::QuadrupedRobot()
     : uid(nextUid++), id("R" + std::to_string(uid)),
       name("Unnamed"), batteryLevel(100.0),
@@ -101,8 +96,6 @@ QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name,
       todayDistance(normalizeDistance(dist)),
       last10(nullptr)
 {
-    // Проверка id ДО аллокации: исключение из тела конструктора не вызывает
-    // деструктор, поэтому уже выделенный массив при обратном порядке утекал.
     checkId(id);
     ensureBuffer();
     ++objectCount;
@@ -111,8 +104,6 @@ QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name,
     printMsg("initialization constructor");
 }
 
-// Копирование: источник остаётся полностью рабочим, у копии СВОЙ буфер
-// (ещё одна аллокация + переписывание 10 значений).
 QuadrupedRobot::QuadrupedRobot(const QuadrupedRobot& o)
     : uid(nextUid++), id(o.id), name(o.name), batteryLevel(o.batteryLevel),
       currentCommand(o.currentCommand), todayDistance(o.todayDistance),
@@ -122,8 +113,6 @@ QuadrupedRobot::QuadrupedRobot(const QuadrupedRobot& o)
     ++liveBuffers;
     ++copyCtorCalls;
     ++objectCount;
-    // Копирование перемещённого объекта законно: своего буфера у источника
-    // нет, поэтому копируем «пустоту» (нули), а не читаем из nullptr.
     for (int i = 0; i < DAYS; ++i) last10[i] = o.last10 ? o.last10[i] : 0.0;
     printMsg("COPY ctor (from #" + std::to_string(o.uid) + ")");
 }
@@ -144,23 +133,17 @@ QuadrupedRobot& QuadrupedRobot::operator=(const QuadrupedRobot& o) {
     return *this;
 }
 
-// Перемещение конструктора: только забираем указатель (3-4 присваивания),
-// ни одной аллокации и ни одного cudaMemcpy-подобного переписывания массива.
-// Источник оставляем в «безопасном пустом» состоянии (last10 = nullptr),
-// иначе деструктор источника удалит тот же буфер второй раз (double free).
 QuadrupedRobot::QuadrupedRobot(QuadrupedRobot&& o) noexcept
     : uid(nextUid++), id(std::move(o.id)), name(std::move(o.name)),
       batteryLevel(o.batteryLevel), currentCommand(std::move(o.currentCommand)),
       todayDistance(o.todayDistance), last10(o.last10)
 {
-    o.last10 = nullptr;               // источник больше не владеет буфером
+    o.last10 = nullptr;
     ++moveCtorCalls;
     ++objectCount;
     printMsg("MOVE ctor (from #" + std::to_string(o.uid) + ", buffer stolen)");
 }
 
-// Перемещающее присваивание: свой буфер освобождаем, чужой забираем.
-// Самоприсваивание (x = std::move(x)) должно оставаться корректным.
 QuadrupedRobot& QuadrupedRobot::operator=(QuadrupedRobot&& o) noexcept {
     if (this != &o) {
         ++moveAssignCalls;
@@ -182,11 +165,10 @@ QuadrupedRobot& QuadrupedRobot::operator=(QuadrupedRobot&& o) noexcept {
 
 QuadrupedRobot::~QuadrupedRobot() {
     --objectCount;
-    releaseBuffer();   // safe для перемещённого объекта: буфера уже нет
+    releaseBuffer();
     printMsg("destructor");
 }
 
-// ---------- печать ----------
 void QuadrupedRobot::printRobot() const {
     std::cout << "  QuadrupedRobot: id=" << id << " name=" << name
               << " battery=" << batteryLevel
@@ -196,18 +178,15 @@ void QuadrupedRobot::printRobot() const {
     std::cout << "\n";
 }
 
-// ---------- геттеры ----------
 int QuadrupedRobot::getUid() const { return uid; }
 const std::string& QuadrupedRobot::getId() const { return id; }
 const std::string& QuadrupedRobot::getName() const { return name; }
 double QuadrupedRobot::getBatteryLevel() const { return batteryLevel; }
 const std::string& QuadrupedRobot::getCurrentCommand() const { return currentCommand; }
 double QuadrupedRobot::getTodayDistance() const { return todayDistance; }
-// Для перемещённого объекта возвращает nullptr: данные ушли новому владельцу.
 const double* QuadrupedRobot::getLast10() const { return last10; }
 int QuadrupedRobot::getDays() { return DAYS; }
 
-// ---------- сеттеры ----------
 void QuadrupedRobot::setName(const std::string& n) { name = normalizeName(n); }
 void QuadrupedRobot::setBatteryLevel(double b) { batteryLevel = normalizeBattery(b); }
 void QuadrupedRobot::setCurrentCommand(const std::string& c) { currentCommand = c; }
@@ -218,7 +197,6 @@ void QuadrupedRobot::setLast10(const double* arr) {
         last10[i] = arr ? normalizeDistance(arr[i]) : 0.0;
 }
 
-// ---------- оператор вывода ----------
 std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r) {
     os << "QuadrupedRobot#" << r.uid
        << " {id=" << r.id
@@ -231,8 +209,6 @@ std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r) {
               << ", alive=" << QuadrupedRobot::objectCount << "]";
 }
 
-// ---------- оператор ввода ----------
-// Строго ограничен 4 параметрами: name battery command distance
 std::istream& operator>>(std::istream& is, QuadrupedRobot& r) {
     std::string name, command;
     double battery, dist;

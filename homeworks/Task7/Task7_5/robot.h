@@ -2,10 +2,6 @@
 #include <string>
 #include <iostream>
 
-// Задание 7.V: операторы ввода (>>) и вывода (<<).
-// operator<< выводит основную информацию об объекте, включая:
-//   - имя класса, уникальный идентификатор (uid), текущее количество объектов
-// operator>> строго ограничен 4 параметрами: name battery command distance
 class QuadrupedRobot {
 private:
     static int objectCount;
@@ -57,7 +53,6 @@ public:
     void setTodayDistance(double d);
     void setLast10(const double* arr);
 
-    // 7.V: операторы ввода/вывода (дружественные)
     friend std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r);
     friend std::istream& operator>>(std::istream& is, QuadrupedRobot& r);
 };

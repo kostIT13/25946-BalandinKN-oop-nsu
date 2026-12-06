@@ -1,12 +1,10 @@
 #include "robot.h"
 #include <stdexcept>
 
-// ---------- статические поля ----------
 int QuadrupedRobot::objectCount = 0;
 int QuadrupedRobot::nextUid = 1;
 const std::string QuadrupedRobot::class_name = "QuadrupedRobot";
 
-// ---------- нормализация ----------
 std::string QuadrupedRobot::normalizeName(const std::string& n) {
     return n.empty() ? "Unnamed" : n;
 }
@@ -29,13 +27,11 @@ void QuadrupedRobot::printMsg(const std::string& what) const {
               << " | objects: " << objectCount << "\n";
 }
 
-// ---------- статические методы ----------
 int QuadrupedRobot::getObjectCount() { return objectCount; }
 void QuadrupedRobot::print_count() {
     std::cout << "  " << class_name << " count: " << objectCount << "\n";
 }
 
-// ---------- конструкторы ----------
 QuadrupedRobot::QuadrupedRobot()
     : uid(nextUid++), id("R" + std::to_string(uid)),
       name("Unnamed"), batteryLevel(100.0),
@@ -92,7 +88,6 @@ QuadrupedRobot::~QuadrupedRobot() {
     printMsg("destructor");
 }
 
-// ---------- аналог printBook ----------
 void QuadrupedRobot::printRobot() const {
     std::cout << "  QuadrupedRobot: id=" << id << " name=" << name
               << " battery=" << batteryLevel
@@ -103,15 +98,12 @@ void QuadrupedRobot::printRobot() const {
     std::cout << "]\n";
 }
 
-// ---------- аналог add_bookmark ----------
 void QuadrupedRobot::addDistance(double d) {
     todayDistance = normalizeDistance(todayDistance + normalizeDistance(d));
-    // сдвигаем статистику: последний день уходит, текущая добавляется
     for (int i = DAYS - 1; i > 0; --i) last10[i] = last10[i - 1];
     last10[0] = normalizeDistance(d);
 }
 
-// ---------- геттеры ----------
 int QuadrupedRobot::getUid() const { return uid; }
 const std::string& QuadrupedRobot::getId() const { return id; }
 const std::string& QuadrupedRobot::getName() const { return name; }
@@ -121,7 +113,6 @@ double QuadrupedRobot::getTodayDistance() const { return todayDistance; }
 const double* QuadrupedRobot::getLast10() const { return last10; }
 int QuadrupedRobot::getDays() { return DAYS; }
 
-// ---------- сеттеры ----------
 void QuadrupedRobot::setName(const std::string& n) { name = normalizeName(n); }
 void QuadrupedRobot::setBatteryLevel(double b) { batteryLevel = normalizeBattery(b); }
 void QuadrupedRobot::setCurrentCommand(const std::string& c) { currentCommand = c; }
@@ -131,7 +122,6 @@ void QuadrupedRobot::setLast10(const double* arr) {
         last10[i] = arr ? normalizeDistance(arr[i]) : 0.0;
 }
 
-// ---------- оператор вывода ----------
 std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r) {
     return os << "QuadrupedRobot(id=" << r.id << ", name=" << r.name
               << ", battery=" << r.batteryLevel
@@ -140,7 +130,6 @@ std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r) {
               << ", objects=" << QuadrupedRobot::objectCount << ")";
 }
 
-// ---------- оператор сравнения (для std::set) ----------
 bool operator<(const QuadrupedRobot& a, const QuadrupedRobot& b) {
     return a.uid < b.uid;
 }

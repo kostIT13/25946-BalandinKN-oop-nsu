@@ -5,10 +5,10 @@
 | Пункт | Класс | Наследование | Что добавляет |
 |---|---|---|---|
 | п.1 | `QuadrupedRobot` (`robot`) | — | вершина иерархии, в конструкторе задаёт имя экземпляра |
-| п.2 | `CargoRobot` (`cargo_robot`) | `public virtual QuadrupedRobot` | приватный вес перевозимого груза |
-| п.3 | `AutonomousRobot` (`autonomous_robot`) | `public virtual QuadrupedRobot` | приватный запас хода в автономном режиме |
-| п.4 | `CargoAutonomousRobot` (`cargo_autonomous_robot`) | `public CargoRobot, public AutonomousRobot` | обе ветки сразу (множественное наследование) |
-| п.5 | `DiamondCargo/DiamondAuto/DiamondBoth` (`diamond_problem`) | то же, но **без** `virtual` | та же ромбовидная схема, чтобы показать проблему |
+| п.2 | `CargoRobot` (`cargo`) | `public virtual QuadrupedRobot` | приватный вес перевозимого груза |
+| п.3 | `AutonomousRobot` (`auto`) | `public virtual QuadrupedRobot` | приватный запас хода в автономном режиме |
+| п.4 | `CargoAutonomousRobot` (`auto_cargo`) | `public CargoRobot, public AutonomousRobot` | обе ветки сразу (множественное наследование) |
+| п.5 | `DiamondCargo/DiamondAuto/DiamondBoth` (`diamond`) | то же, но **без** `virtual` | та же ромбовидная схема, чтобы показать проблему |
 
 Схема:
 
@@ -86,7 +86,7 @@ CargoAutonomousRobot::CargoAutonomousRobot(double cargoWeight,
 
 ## п.5 — алмазная проблема и её решение
 
-### Проблема: тот же ромб без `virtual` (`diamond_problem.h`)
+### Проблема: тот же ромб без `virtual` (`diamond.h`)
 
 ```
 [QuadrupedRobot] base constructor name="Argus" | alive: 1
@@ -106,7 +106,7 @@ setName through one branch only:
 64 байта, с `virtual` — 56 (одна база вместо двух, но появился указатель на
 виртуальную базу, поэтому разница меньше, чем «минус целая копия»).
 
-Тот же ромб ломает и самый обычный код — `diamond_ambiguity.cpp` (в сборку не входит):
+Тот же ромб ломает и самый обычный код — `ambiguous.cpp` (в сборку не входит):
 
 ```
 error: request for member 'getName' is ambiguous
@@ -114,7 +114,7 @@ error: request for member 'setName' is ambiguous
 error: 'QuadrupedRobot' is an ambiguous base of 'DiamondBoth'
 ```
 
-Проверить: `g++ -std=c++17 -fsyntax-only -I. diamond_ambiguity.cpp`
+Проверить: `g++ -std=c++17 -fsyntax-only -I. ambiguous.cpp`
 
 ### Решение: `virtual`-наследование
 
@@ -159,5 +159,5 @@ homeworks\Task11\Task11_1\build\robot.exe
 
 Собрано MinGW (g++ 6.3.0, `-Wall -Wextra`) без предупреждений.
 
-`diamond_ambiguity.cpp` в `add_executable` не входит: он обязан не компилироваться,
+`ambiguous.cpp` в `add_executable` не входит: он обязан не компилироваться,
 иначе нечего было бы показывать в п.5.

@@ -20,8 +20,10 @@ double QuadrupedRobot::normalizeDistance(double d) {
 std::vector<double> QuadrupedRobot::normalizeLast10(const std::vector<double>& v) {
     std::vector<double> r = v;
     for (double& x : r) if (x < 0.0) x = 0.0;
-    if (r.size() < 10) r.resize(10, 0.0);        // дополнить нулями
-    else if (r.size() > 10) r.resize(10);        // обрезать
+    if (r.size() < 10) 
+        r.resize(10, 0.0);       
+    else if (r.size() > 10) 
+        r.resize(10);        
     return r;
 }
 
@@ -30,7 +32,6 @@ void QuadrupedRobot::checkId(const std::string& id) {
         throw std::invalid_argument("id must not be empty");
 }
 
-// ---------- Конструкторы ----------
 QuadrupedRobot::QuadrupedRobot()
     : id("R0"),
       name(normalizeName("Unnamed")),
@@ -42,17 +43,15 @@ QuadrupedRobot::QuadrupedRobot()
     std::cout << "default constructor\n";
 }
 
-QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name,
-                               double battery, const std::string& command,
-                               double dist, const std::vector<double>& last10)
-    : id(id),
-      name(normalizeName(name)),
+QuadrupedRobot::QuadrupedRobot(const std::string& id_, const std::string& name_, double battery, const std::string& command, double dist, const std::vector<double>& last10_)
+    : id(id_),
+      name(normalizeName(name_)),
       batteryLevel(normalizeBattery(battery)),
       currentCommand(command),
       todayDistance(normalizeDistance(dist)),
-      last10(normalizeLast10(last10))
+      last10(normalizeLast10(last10_))
 {
-    checkId(id);
+    checkId(id_);
     std::cout << "initialization constructor\n";
 }
 
@@ -67,7 +66,6 @@ QuadrupedRobot::QuadrupedRobot(const QuadrupedRobot& o)
     std::cout << "copy constructor\n";
 }
 
-// ---------- Оператор присваивания ----------
 QuadrupedRobot& QuadrupedRobot::operator=(const QuadrupedRobot& o) {
     std::cout << "assignment operator\n";
     if (this != &o) {
@@ -81,15 +79,30 @@ QuadrupedRobot& QuadrupedRobot::operator=(const QuadrupedRobot& o) {
     return *this;
 }
 
-// ---------- Геттеры ----------
-const std::string& QuadrupedRobot::getId() const { return id; }
-const std::string& QuadrupedRobot::getName() const { return name; }
-double QuadrupedRobot::getBatteryLevel() const { return batteryLevel; }
-const std::string& QuadrupedRobot::getCurrentCommand() const { return currentCommand; }
-double QuadrupedRobot::getTodayDistance() const { return todayDistance; }
-const std::vector<double>& QuadrupedRobot::getLast10() const { return last10; }
+const std::string& QuadrupedRobot::getId() const { 
+    return id; 
+}
 
-// ---------- Сеттеры (с нормализацией) ----------
+const std::string& QuadrupedRobot::getName() const { 
+    return name; 
+}
+
+double QuadrupedRobot::getBatteryLevel() const { 
+    return batteryLevel; 
+
+}
+const std::string& QuadrupedRobot::getCurrentCommand() const { 
+    return currentCommand; 
+}
+
+double QuadrupedRobot::getTodayDistance() const { 
+    return todayDistance; 
+}
+
+const std::vector<double>& QuadrupedRobot::getLast10() const { 
+    return last10; 
+}
+
 void QuadrupedRobot::setName(const std::string& n) {
     name = normalizeName(n);
 }

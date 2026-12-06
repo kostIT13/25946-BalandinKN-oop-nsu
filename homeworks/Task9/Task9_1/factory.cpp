@@ -3,16 +3,14 @@
 RobotFactory::RobotFactory(const std::string& plantName)
     : plantName_(plantName.empty() ? "UnknownPlant" : plantName) {}
 
-// Дружество даёт доступ к приватным полям, поэтому конструктор по умолчанию
-// + прямая запись: ни один публичный сеттер здесь не нужен.
 QuadrupedRobot RobotFactory::produce(const std::string& id,
                                      const std::string& name, double battery,
                                      const std::string& command, double dist,
                                      const double* last10Arr) const {
-    QuadrupedRobot r;                       // default ctor (id/uid автогенерацией)
-    r.id = id;                              // публичного сеттера id нет
+    QuadrupedRobot r;
+    r.id = id;
     r.name = QuadrupedRobot::normalizeName(name);
-    r.batteryLevel = battery;               // без нормализации: завод отвечает за данные
+    r.batteryLevel = battery;
     r.currentCommand = command;
     r.todayDistance = dist;
     r.manufacturer = plantName_;

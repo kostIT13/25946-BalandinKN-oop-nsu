@@ -1,15 +1,3 @@
-// Задание 9.II: класс Administrator, чьи функции дружественны классу
-// QuadrupedRobot и могут менять одно или несколько приватных полей (не всех).
-//
-// Схема доступности:
-//   Administrator::setModel()           -> model                  (1 поле, друг)
-//   Administrator::assignRegistration() -> id + model             (2 поля, друг)
-//   Administrator::renamePublicly()     -> name через public API  (не друг)
-//   недоступно администратору полностью: uid, batteryLevel, currentCommand,
-//                                        last10, static nextUid/objectCount
-//
-// Дружба объявлена в robot.h поимённо: friend void Administrator::setModel(...).
-// Именно поэтому приватный доступ получают две функции, а не весь класс.
 #include "admin.h"
 #include "robot.h"
 
@@ -29,7 +17,7 @@ std::vector<double> history() {
     return h;
 }
 
-}  // namespace
+}
 
 int main() {
     std::vector<double> h = history();

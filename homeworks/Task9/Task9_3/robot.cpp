@@ -3,12 +3,10 @@
 #include <stdexcept>
 #include <utility>
 
-// ---------- статические поля ----------
 int QuadrupedRobot::objectCount = 0;
 int QuadrupedRobot::nextUid = 1;
 const std::string QuadrupedRobot::class_name = "QuadrupedRobot";
 
-// ---------- нормализация ----------
 std::string QuadrupedRobot::normalizeName(const std::string& n) {
     return n.empty() ? "Unnamed" : n;
 }
@@ -33,7 +31,6 @@ void QuadrupedRobot::printMsg(const std::string& what) const {
               << " | alive: " << objectCount << "\n";
 }
 
-// ---------- владение буфером ----------
 void QuadrupedRobot::releaseBuffer() {
     if (last10) {
         delete[] last10;
@@ -48,11 +45,9 @@ void QuadrupedRobot::ensureBuffer() {
     }
 }
 
-// ---------- статические методы ----------
 int QuadrupedRobot::getObjectCount() { return objectCount; }
 int QuadrupedRobot::getDays() { return DAYS; }
 
-// ---------- конструкторы / спецметоды ----------
 QuadrupedRobot::QuadrupedRobot()
     : uid(nextUid++), id("R" + std::to_string(uid)),
       name("Unnamed"), batteryLevel(100.0),
@@ -73,8 +68,6 @@ QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name,
       todayDistance(normalizeDistance(dist)),
       last10(nullptr)
 {
-    // Проверка до аллокации: при исключении из тела конструктора деструктор
-    // не вызывается, иначе выделенный массив утёк бы.
     checkId(id);
     ++objectCount;
     ensureBuffer();
@@ -140,7 +133,6 @@ QuadrupedRobot::~QuadrupedRobot() {
     printMsg("destructor");
 }
 
-// ---------- печать ----------
 void QuadrupedRobot::printRobot() const {
     std::cout << "  " << class_name << " #" << uid
               << ": id=" << id << " name=" << name
@@ -149,7 +141,6 @@ void QuadrupedRobot::printRobot() const {
               << " today=" << todayDistance << " km\n";
 }
 
-// ---------- сеттеры ----------
 void QuadrupedRobot::setName(const std::string& n) { name = normalizeName(n); }
 void QuadrupedRobot::setBatteryLevel(double b) { batteryLevel = normalizeBattery(b); }
 void QuadrupedRobot::setCurrentCommand(const std::string& c) { currentCommand = c; }
@@ -160,7 +151,6 @@ void QuadrupedRobot::setLast10(const double* arr) {
         last10[i] = arr ? normalizeDistance(arr[i]) : 0.0;
 }
 
-// ---------- вывод ----------
 std::ostream& operator<<(std::ostream& os, const QuadrupedRobot& r) {
     return os << QuadrupedRobot::class_name << " #" << r.uid
               << "{id=" << r.id

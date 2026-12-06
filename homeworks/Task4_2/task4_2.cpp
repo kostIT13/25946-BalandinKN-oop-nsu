@@ -6,7 +6,6 @@
 #include <functional>
 #include <vector>
 
-// Обычная функция-предикат: принимает два аргумента
 bool equalsVal(int x, int val) {
     return x == val;
 }
@@ -14,7 +13,6 @@ bool equalsVal(int x, int val) {
 void solveTask4_2(const std::vector<int>& vecLarge, const std::vector<int>& vecSmall) {
     std::cout << "             ЗАДАНИЕ 4.II\n";
 
-    // 1. Бинарная операция (умножение) через std::accumulate
     std::cout << "--- Пункт 1: Бинарная операция (умножение) ---\n";
     long long productLarge = std::accumulate(vecLarge.begin(), vecLarge.end(), 1LL,
                                              std::multiplies<long long>());
@@ -23,7 +21,6 @@ void solveTask4_2(const std::vector<int>& vecLarge, const std::vector<int>& vecS
     std::cout << "Произведение 1-го вектора: " << productLarge << std::endl;
     std::cout << "Произведение 2-го вектора: " << productSmall << std::endl;
 
-    // 2. Определение дубликатов
     std::cout << "\n--- Пункт 2: Поиск дубликатов ---\n";
     std::map<int, int> freqLarge;
     std::map<int, int> freqSmall;
@@ -61,10 +58,8 @@ void solveTask4_2(const std::vector<int>& vecLarge, const std::vector<int>& vecS
     }
     std::cout << std::endl;
 
-    // 3. Сравнение дубликатов
     std::cout << "\n--- Пункт 3: Сравнение дубликатов ---\n";
 
-    // Способ A: через цикл for
     std::cout << "Способ A (цикл for):\n";
     for (int i = 0; i < (int)dupLarge.size(); ++i) {
         int val = dupLarge[i];
@@ -79,7 +74,6 @@ void solveTask4_2(const std::vector<int>& vecLarge, const std::vector<int>& vecS
                   << " раз, во 2-м векторе " << countInSmall << " раз.\n";
     }
 
-    // Способ B: через <algorithm> + std::bind
     std::cout << "Способ B (<algorithm> + std::bind):\n";
     for (int i = 0; i < (int)dupLarge.size(); ++i) {
         int val = dupLarge[i];

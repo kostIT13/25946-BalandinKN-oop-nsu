@@ -1,4 +1,3 @@
-# Единый тестовый бинарник из двух файлов
 add_executable(lib_tests
     average_test.cpp
     mode_average_test.cpp

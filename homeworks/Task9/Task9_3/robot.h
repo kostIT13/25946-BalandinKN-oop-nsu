@@ -2,10 +2,6 @@
 #include <iostream>
 #include <string>
 
-// Класс QuadrupedRobot для задания 9.III: владение динамическим массивом
-// last10, копирование/перемещение (8.I) и счётчик живых объектов — он нужен,
-// чтобы в 9.III наблюдать ВРЕМЯ ЖИЗНИ вмещаемых объектов при композиции и
-// агрегации.
 class QuadrupedRobot {
 private:
     static int objectCount;
@@ -31,7 +27,7 @@ private:
 
 public:
     static const std::string class_name;
-    static int getObjectCount();   // сколько объектов класса живо СЕЙЧАС
+    static int getObjectCount();
     static int getDays();
 
     QuadrupedRobot();

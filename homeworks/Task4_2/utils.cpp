@@ -12,14 +12,11 @@ std::vector<int> readFileToVector(const std::string& filename) {
         return vec;
     }
 
-    // Читаем весь файл в строку
     std::string content((std::istreambuf_iterator<char>(file)),
                          std::istreambuf_iterator<char>());
 
-    // Заменяем запятые на пробелы, чтобы stringstream корректно читал числа
     std::replace(content.begin(), content.end(), ',', ' ');
 
-    // Парсим числа
     std::stringstream ss(content);
     int value;
     while (ss >> value) {

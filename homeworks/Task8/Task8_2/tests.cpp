@@ -1,19 +1,3 @@
-// Задание 8.II: тесты с использованием fixture (gtest TEST_F).
-//
-// Зачем здесь fixture:
-//   1) общее начальное состояние — канонический робот с известными данными
-//      создаётся в SetUp() и уничтожается в TearDown() вокруг КАЖДОГО теста,
-//      поэтому тесты независимы: перемещение объекта в одном тесте не мешает
-//      другому;
-//   2) класс хранит статические счётчики вызовов спецметодов и аллокаций. Без
-//      обнуления в SetUp() проверки вида «аллокаций стало ровно на 1 больше»
-//      были бы невозможны — счётчики копились бы через все тесты;
-//   3) TearDown() сверяет число живых буферов: тест, оставивший утечку или
-//      устроивший double free, падает сам, а не «где-то потом».
-//
-// Fixture два: RobotFixture (базовое состояние) и MoveSemanticsFixture
-// (наследуется от первого и добавляет снимок счётчиков) — переиспользование
-// fixture через наследование.
 #include <gtest/gtest.h>
 
 #include <sstream>
@@ -27,7 +11,6 @@ namespace {
 
 constexpr int kDays = 10;
 
-// ---------- базовый fixture ----------
 class RobotFixture : public ::testing::Test {
 protected:
     void SetUp() override {
@@ -46,7 +29,6 @@ protected:
             << aliveObjects;
     }
 
-    // история fixture: 1, 2, ... , 10
     void expectHistorySeq(const QuadrupedRobot& r) const {
         ASSERT_NE(r.getLast10(), nullptr);
         for (int i = 0; i < kDays; ++i)
@@ -67,7 +49,6 @@ protected:
     int buffersBefore = 0;
 };
 
-// ---------- производный fixture: только про перемещение ----------
 class MoveSemanticsFixture : public RobotFixture {
 protected:
     struct Counters {
@@ -80,9 +61,6 @@ protected:
         afterSetup = snapshot();
     }
 
-    // Снимок берётся НЕПОСРЕДСТВЕННО перед проверяемой операцией: подготовка
-    // теста (например, создание объекта-получателя) сама делает аллокации, и
-    // сравнивать с ними «до/после» было бы неверно.
     static Counters snapshot() {
         Counters c;
         c.copyCtor = QuadrupedRobot::getCopyCtorCalls();
@@ -97,7 +75,6 @@ protected:
     Counters afterSetup;
 };
 
-// ==================== RobotFixture: состояние и базовое поведение =========
 
 TEST_F(RobotFixture, FixtureBuildsRobotWithKnownData) {
     EXPECT_EQ(src->getId(), "R-001");
@@ -109,16 +86,12 @@ TEST_F(RobotFixture, FixtureBuildsRobotWithKnownData) {
 }
 
 TEST_F(RobotFixture, SetUpGivesExactlyOneLiveObjectPerTest) {
-    // Все объекты предыдущих тестов уже уничтожены TearDown-ом: в начале
-    // теста жив ровно один объект — src.
     EXPECT_EQ(QuadrupedRobot::getObjectCount(), 1);
     src->setName("Mutated");
     EXPECT_EQ(src->getName(), "Mutated");
 }
 
 TEST_F(RobotFixture, RobotIsPristineDespiteMutationsInEarlierTests) {
-    // Предыдущий тест менял имя своего объекта — здесь снова канонические
-    // данные, т.к. fixture пересоздаёт объект на каждый тест.
     EXPECT_EQ(src->getName(), "Spot");
     EXPECT_DOUBLE_EQ(src->getBatteryLevel(), 55.0);
     expectHistorySeq(*src);
@@ -137,9 +110,6 @@ TEST_F(RobotFixture, SettersNormalizeValues) {
     expectZeroHistory(*src);
 }
 
-// Пустой id запрещён. Отдельно проверяется, что неудачная конструкция не
-// оставляет утечку: деструктор при исключении из тела конструктора НЕ
-// вызывается, поэтому массив должен выделяться ПОСЛЕ проверки.
 TEST_F(RobotFixture, EmptyIdThrowsAndLeaksNothing) {
     const int buffersBeforeAttempt = QuadrupedRobot::getLiveBuffers();
     EXPECT_THROW(QuadrupedRobot("", "Spot", 10.0, "idle", 0.0, history),
@@ -162,7 +132,6 @@ TEST_F(RobotFixture, StreamOperatorsRoundTrip) {
     EXPECT_NE(out.str().find(QuadrupedRobot::class_name), std::string::npos);
 }
 
-// ==================== MoveSemanticsFixture: 8.I ============================
 
 TEST_F(MoveSemanticsFixture, CopyCtorAllocatesOwnBufferAndKeepsSource) {
     const Counters before = snapshot();
@@ -194,7 +163,6 @@ TEST_F(MoveSemanticsFixture, MoveCtorStealsBufferWithoutAllocation) {
     EXPECT_EQ(moved.getName(), "Spot");
     EXPECT_DOUBLE_EQ(moved.getBatteryLevel(), 55.0);
     EXPECT_DOUBLE_EQ(moved.getTodayDistance(), 7.0);
-    // данные доехали целыми
     expectHistorySeq(moved);
 
     EXPECT_EQ(QuadrupedRobot::getMoveCtorCalls(), before.moveCtor + 1);
@@ -209,7 +177,7 @@ TEST_F(MoveSemanticsFixture, CopyAssignReusesBufferAndKeepsSource) {
     const Counters before = snapshot();
     const void* targetAddr = target.bufferAddress();
 
-    target = *src;   // l-value -> копирующее присваивание
+    target = *src;
 
     EXPECT_EQ(target.bufferAddress(), targetAddr) << "свой буфер переиспользован";
     EXPECT_FALSE(src->isMovedFrom());
@@ -250,10 +218,10 @@ TEST_F(MoveSemanticsFixture, MoveAssignFreesOwnBufferAndStealsSource) {
 TEST_F(MoveSemanticsFixture, OverloadChosenOnlyByValueCategory) {
     const Counters before = snapshot();
     QuadrupedRobot a("R-a", "A", 20.0, "idle", 2.0, history);
-    QuadrupedRobot b(a);                // l-value -> copy ctor
-    QuadrupedRobot c(std::move(a));     // x-value -> move ctor
-    b = a;                              // a ещё жив, но это l-value -> copy assign
-    c = std::move(b);                   // x-value -> move assign
+    QuadrupedRobot b(a);
+    QuadrupedRobot c(std::move(a));
+    b = a;
+    c = std::move(b);
 
     EXPECT_EQ(QuadrupedRobot::getCopyCtorCalls(), before.copyCtor + 1);
     EXPECT_EQ(QuadrupedRobot::getMoveCtorCalls(), before.moveCtor + 1);
@@ -267,10 +235,7 @@ TEST_F(MoveSemanticsFixture, MovedFromObjectIsSafeAndReusable) {
 
     EXPECT_TRUE(src->isMovedFrom());
     EXPECT_EQ(src->getLast10(), nullptr);
-    // Уничтожение перемещённого объекта (в TearDown) не должно быть double free.
 
-    // Перемещённый объект возвращаем в рабочее состояние: буфер создаётся
-    // лениво при первой записи.
     src->setLast10(history);
     ASSERT_NE(src->getLast10(), nullptr);
     expectHistorySeq(*src);
@@ -308,8 +273,6 @@ TEST_F(MoveSemanticsFixture, SelfMoveAssignmentIsSafe) {
 }
 
 TEST_F(MoveSemanticsFixture, MovingMethodsAreNoexcept) {
-    // Без noexcept std::vector при релокации обязан давать strong guarantee и
-    // копирует элементы вместо перемещения (сравни демо 8.I, шаг 6).
     EXPECT_TRUE(std::is_nothrow_move_constructible<QuadrupedRobot>::value);
     EXPECT_TRUE(std::is_nothrow_move_assignable<QuadrupedRobot>::value);
 }
@@ -321,8 +284,6 @@ TEST_F(MoveSemanticsFixture, VectorGrowthMovesInsteadOfCopying) {
 
     EXPECT_EQ(QuadrupedRobot::getCopyCtorCalls(), before.copyCtor)
         << "при росте vector элементы должны перемещаться, а не копироваться";
-    // 8 перемещений при push_back + переносы существующих элементов при
-    // релокации внутреннего буфера
     EXPECT_GT(QuadrupedRobot::getMoveCtorCalls(), before.moveCtor + 8);
     EXPECT_EQ(v.size(), 8u);
     for (const auto& r : v) {
@@ -376,4 +337,4 @@ TEST_F(MoveSemanticsFixture, StreamMarksMovedFromObject) {
     EXPECT_NE(owner.str().find("Spot"), std::string::npos);
 }
 
-}  // namespace
+}

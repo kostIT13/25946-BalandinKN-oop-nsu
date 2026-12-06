@@ -3,24 +3,17 @@
 #include <iostream>
 #include <stdexcept>
 
-// Задание 7.VI: шаблонная реализация класса.
-// Шаблонные параметры:
-//   IdType    - тип уникального идентификатора (std::string, int, ...)
-//   DistType  - тип дистанций (double, float, int, ...)
-// Определения методов ВЫНЕСЕНЫ за пределы класса (обязательное требование).
-// Все методы определены в заголовочном файле (шаблоны требуют этого
-// при раздельной компиляции в один .cpp).
 template <typename IdType, typename DistType>
 class QuadrupedRobotT {
 private:
-    IdType id;                    // уникальный идентификатор (тип = IdType)
+    IdType id;
     std::string name;
     double batteryLevel;
     std::string currentCommand;
-    DistType todayDistance;       // тип = DistType
+    DistType todayDistance;
 
     static const int DAYS = 10;
-    DistType* last10;             // массив DistType (владеемый)
+    DistType* last10;
 
     static std::string normalizeName(const std::string& n);
     static double normalizeBattery(double b);
@@ -39,7 +32,6 @@ public:
 
     void printRobot() const;
 
-    // объявления методов; определения вне класса
     const IdType& getId() const;
     const std::string& getName() const;
     double getBatteryLevel() const;
@@ -55,7 +47,6 @@ public:
     void setLast10(const DistType* arr);
 };
 
-// ---------- определения методов ВНЕ класса ----------
 
 template <typename IdType, typename DistType>
 const std::string QuadrupedRobotT<IdType, DistType>::class_name = "QuadrupedRobotT";
@@ -147,7 +138,6 @@ void QuadrupedRobotT<IdType, DistType>::printRobot() const {
               << " today=" << todayDistance << "\n";
 }
 
-// геттеры
 template <typename IdType, typename DistType>
 const IdType& QuadrupedRobotT<IdType, DistType>::getId() const { return id; }
 
@@ -169,7 +159,6 @@ const DistType* QuadrupedRobotT<IdType, DistType>::getLast10() const { return la
 template <typename IdType, typename DistType>
 int QuadrupedRobotT<IdType, DistType>::getDays() { return DAYS; }
 
-// сеттеры
 template <typename IdType, typename DistType>
 void QuadrupedRobotT<IdType, DistType>::setName(const std::string& n) {
     name = normalizeName(n);

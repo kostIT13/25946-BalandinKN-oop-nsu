@@ -1,5 +1,5 @@
-#include "autonomous_cargo_robot.h"
-#include "cargo_robot.h"
+#include "auto_cargo.h"
+#include "cargo.h"
 #include "robot.h"
 
 #include <iostream>
@@ -30,7 +30,7 @@ int main() {
         base.setBatteryLevel(45.0);
         base.printRobot();
         std::cout << "  no friend function / friend class is declared in robot.h"
-                     " (see not_allowed_example.cpp)\n";
+                     " (see invalid.cpp)\n";
     }
 
     sep("1. CargoRobot : public QuadrupedRobot  (+ private cargo field)");
@@ -91,7 +91,7 @@ int main() {
                      "      printCargoRobot(), getMaxCargoWeight(), getId()"
                      " — the object is NOT a\n"
                      "      CargoRobot for the outside code"
-                     " (not_allowed_example.cpp)\n";
+                     " (invalid.cpp)\n";
 
         sep("2.2 final: the chain stops here");
         std::cout << "  class Derived : public AutonomousCargoRobot"

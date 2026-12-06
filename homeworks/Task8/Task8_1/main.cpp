@@ -1,10 +1,3 @@
-// Задание 8.I, п.2: демонстрация работы перемещающих конструктора и
-// оператора присваивания и их отличий от копирующих.
-//
-// Отличия сделаны наблюдаемыми тремя способами:
-//   1) счётчики вызовов (copy ctor / move ctor / copy assign / move assign);
-//   2) счётчик аллокаций собственного буфера (new double[10] / delete[]);
-//   3) адрес буфера: при копировании он новый, при перемещении — тот же.
 #include "robot.h"
 
 #include <iostream>
@@ -29,7 +22,7 @@ QuadrupedRobot makeRobot() {
     return QuadrupedRobot("R-demo", "Spot", 80.0, "walk", 12.0, hist.data());
 }
 
-}  // namespace
+}
 
 int main() {
     sep("0. Исходный объект");
@@ -40,8 +33,8 @@ int main() {
     sep("1. Конструктор КОПИРОВАНИЯ: QuadrupedRobot b(a)");
     QuadrupedRobot::resetStats();
     QuadrupedRobot b(a);
-    state("a      ", a);          // источник жив и полон
-    state("b      ", b);          // данные те же, буфер ДРУГОЙ
+    state("a      ", a);
+    state("b      ", b);
     std::cout << "  a moved-from? " << (a.isMovedFrom() ? "yes" : "no")
               << " | data copied? " << (b.getName() == a.getName() ? "yes" : "no")
               << "\n";
@@ -53,7 +46,7 @@ int main() {
     const void* addrBefore = a.bufferAddress();
     QuadrupedRobot c(std::move(a));
     const void* addrAfter = c.bufferAddress();
-    state("a      ", a);          // перемещённый объект: буфера больше нет
+    state("a      ", a);
     state("c      ", c);
     std::cout << "  буфер перешёл без копирования: "
               << (addrBefore == addrAfter ? "тот же адрес" : "адрес изменился")
@@ -62,7 +55,7 @@ int main() {
               << " | аллокаций данных: " << QuadrupedRobot::getHeapAllocs() << "\n";
     QuadrupedRobot::printStats();
     std::cout << "  a после перемещения можно присвоить/уничтожить:\n";
-    a.setLast10(nullptr);        // вернули буфер
+    a.setLast10(nullptr);
     a.setName("Reborn");
     state("a      ", a);
 
@@ -94,10 +87,10 @@ int main() {
     sep("5. Без std::move l-value копируется (перегрузка НЕ выбирается сама)");
     QuadrupedRobot::resetStats();
     QuadrupedRobot d("R2", "Tombot", 30.0, "run", 3.0, nullptr);
-    QuadrupedRobot e(d);              // l-value -> copy ctor
-    e = d;                            // l-value -> copy assign
-    QuadrupedRobot f(std::move(d));   // x-value -> move ctor
-    f = std::move(e);                 // x-value -> move assign
+    QuadrupedRobot e(d);
+    e = d;
+    QuadrupedRobot f(std::move(d));
+    f = std::move(e);
     QuadrupedRobot::printStats();
     std::cout << "  -> копий 2 / перемещений 2 ровно там, где стоял std::move\n";
 
@@ -108,10 +101,10 @@ int main() {
                  " живы — это видно по objects)\n";
     int copyInLoop = 0, moveInLoop = 0;
     {
-        QuadrupedRobot r = makeRobot();   // NRVO/move из функции
+        QuadrupedRobot r = makeRobot();
         (void)r;
         std::vector<QuadrupedRobot> v;
-        for (int i = 0; i < 8; ++i) v.push_back(makeRobot());  // rvalue -> move
+        for (int i = 0; i < 8; ++i) v.push_back(makeRobot());
         copyInLoop = QuadrupedRobot::getCopyCtorCalls();
         moveInLoop = QuadrupedRobot::getMoveCtorCalls();
         std::cout << "  цикл push_back(makeRobot()) x8 (рост vector):\n";
@@ -119,7 +112,7 @@ int main() {
         std::cout << "  размер vector: " << v.size() << ", копий ctor: "
                   << copyInLoop << ", move ctor: " << moveInLoop
                   << " -> копий данных нет, только перемещения указателей\n";
-        QuadrupedRobot one = v[0];        // l-value -> снова копирование
+        QuadrupedRobot one = v[0];
         std::cout << "  v[0] (l-value) -> копирование, данные в векторе целы:\n";
         QuadrupedRobot::printStats();
         (void)one;

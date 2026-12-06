@@ -2,12 +2,10 @@
 #include <iostream>
 #include <stdexcept>
 
-// ---------- статические поля ----------
 int QuadrupedRobot::objectCount = 0;
 int QuadrupedRobot::nextUid = 1;
 const std::string QuadrupedRobot::class_name = "QuadrupedRobot";
 
-// ---------- нормализация: теперь кидает исключения ----------
 std::string QuadrupedRobot::normalizeName(const std::string& n) {
     if (n.empty())
         throw std::invalid_argument("name must not be empty");
@@ -36,10 +34,8 @@ void QuadrupedRobot::printMsg(const std::string& what) const {
               << " | objects: " << objectCount << "\n";
 }
 
-// ---------- статические методы ----------
 int QuadrupedRobot::getObjectCount() { return objectCount; }
 
-// ---------- конструкторы ----------
 QuadrupedRobot::QuadrupedRobot()
     : uid(nextUid++), id("R" + std::to_string(uid)),
       name("Unnamed"), batteryLevel(100.0),
@@ -54,17 +50,17 @@ QuadrupedRobot::QuadrupedRobot(const std::string& id, const std::string& name,
                                double battery, const std::string& command,
                                double dist, const double* last10Arr)
     : uid(nextUid++), id(id),
-      name(normalizeName(name)),                 // может бросить
-      batteryLevel(normalizeBattery(battery)),   // может бросить
+      name(normalizeName(name)),
+      batteryLevel(normalizeBattery(battery)),
       currentCommand(command),
-      todayDistance(normalizeDistance(dist)),    // может бросить
+      todayDistance(normalizeDistance(dist)),
       last10(new double[DAYS])
 {
     ++objectCount;
     checkId(id);
     for (int i = 0; i < DAYS; ++i) {
         last10[i] = 0.0;
-        if (last10Arr) last10[i] = normalizeDistance(last10Arr[i]); // может бросить
+        if (last10Arr) last10[i] = normalizeDistance(last10Arr[i]);
     }
     printMsg("initialization constructor");
 }
@@ -98,14 +94,12 @@ QuadrupedRobot::~QuadrupedRobot() {
     printMsg("destructor");
 }
 
-// ---------- публичная проверка данных (используется для повторного ввода) ----------
 void QuadrupedRobot::validateArgs(const std::string& name, double battery, double dist) {
-    normalizeName(name);       // invalid_argument, если пусто
-    normalizeBattery(battery); // out_of_range, если вне [0..100]
-    normalizeDistance(dist);   // invalid_argument, если < 0
+    normalizeName(name);
+    normalizeBattery(battery);
+    normalizeDistance(dist);
 }
 
-// ---------- печать ----------
 void QuadrupedRobot::printRobot() const {
     std::cout << "  QuadrupedRobot: id=" << id << " name=" << name
               << " battery=" << batteryLevel
@@ -113,7 +107,6 @@ void QuadrupedRobot::printRobot() const {
               << " today=" << todayDistance << " km\n";
 }
 
-// ---------- геттеры ----------
 int QuadrupedRobot::getUid() const { return uid; }
 const std::string& QuadrupedRobot::getId() const { return id; }
 const std::string& QuadrupedRobot::getName() const { return name; }
@@ -123,7 +116,6 @@ double QuadrupedRobot::getTodayDistance() const { return todayDistance; }
 const double* QuadrupedRobot::getLast10() const { return last10; }
 int QuadrupedRobot::getDays() { return DAYS; }
 
-// ---------- сеттеры: тоже валидируют через нормализацию ----------
 void QuadrupedRobot::setName(const std::string& n) { name = normalizeName(n); }
 void QuadrupedRobot::setBatteryLevel(double b) { batteryLevel = normalizeBattery(b); }
 void QuadrupedRobot::setCurrentCommand(const std::string& c) { currentCommand = c; }

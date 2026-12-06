@@ -2,23 +2,11 @@
 #include <iostream>
 #include <string>
 
-// Задание 8.I: класс QuadrupedRobot дополнен перемещающими методами.
-//
-// п.1: конструктор перемещения и оператор присваивания с перемещением.
-// Класс владеет динамическим массивом last10, поэтому разница между
-// копированием и перемещением наблюдаема: копирование выделяет новый буфер
-// и переписывает 10 значений, перемещение забирает буфер у источника.
-// Счётчики ниже нужны для того, чтобы п.2 можно было измерить, а не «верить
-// на слово».
 class QuadrupedRobot {
 private:
     static int objectCount;
     static int nextUid;
 
-    // 8.I: uid/id больше не const. const-поле запрещает оператор
-    // присваивания по умолчанию, и присваивание приходилось вымучивать через
-    // const_cast (см. Task7). Здесь запрет на изменение id обеспечен
-    // отсутствием сеттера, а не ключевым словом const.
     int uid;
     std::string id;
     std::string name;
@@ -29,14 +17,13 @@ private:
     static const int DAYS = 10;
     double* last10;
 
-    // п.1: счётчики работы спецметодов и аллокаций собственного буфера
     static int copyCtorCalls;
     static int moveCtorCalls;
     static int copyAssignCalls;
     static int moveAssignCalls;
-    static int heapAllocs;   // new double[DAYS]
-    static int heapFrees;    // delete[]
-    static int liveBuffers;  // текущее число буферов «в воздухе»
+    static int heapAllocs;
+    static int heapFrees;
+    static int liveBuffers;
 
     static std::string normalizeName(const std::string& n);
     static double normalizeBattery(double b);
@@ -56,21 +43,14 @@ public:
                    double battery, const std::string& command,
                    double dist, const double* last10Arr);
 
-    // копирование: всегда выделяет СВОЙ буфер
     QuadrupedRobot(const QuadrupedRobot& o);
     QuadrupedRobot& operator=(const QuadrupedRobot& o);
 
-    // 8.I п.1: перемещение — забирает буфер у источника, аллокаций по данным
-    // нет. noexcept обязателен: без него std::vector при росте обязан беречь
-    // strong guarantee и копирует элементы вместо перемещения.
     QuadrupedRobot(QuadrupedRobot&& o) noexcept;
     QuadrupedRobot& operator=(QuadrupedRobot&& o) noexcept;
 
     ~QuadrupedRobot();
 
-    // Перемещённый объект: пустой робот без буфера. Можно уничтожить,
-    // присвоить (копированием или перемещением) или вернуть ему буфер через
-    // setLast10 / operator>>.
     bool isMovedFrom() const { return last10 == nullptr; }
     const double* bufferAddress() const { return last10; }
 
@@ -91,7 +71,6 @@ public:
     void setTodayDistance(double d);
     void setLast10(const double* arr);
 
-    // п.1: доступ к счётчикам для демонстрации (п.2) и тестов (8.II)
     static int getCopyCtorCalls()   { return copyCtorCalls; }
     static int getMoveCtorCalls()   { return moveCtorCalls; }
     static int getCopyAssignCalls() { return copyAssignCalls; }

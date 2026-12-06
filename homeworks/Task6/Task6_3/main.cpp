@@ -10,10 +10,10 @@ int main() {
     QuadrupedRobot b("R1", "Spot", 55.0, "walk", 5.0, arr);
 
     std::cout << "\n--- 3) copy constructor ---\n";
-    QuadrupedRobot c(b);              // copy ctor
+    QuadrupedRobot c(b);
 
     std::cout << "\n--- 4) assignment operator ---\n";
-    a = b;                            // assignment
+    a = b;
 
     std::cout << "\n--- нормализация ---\n";
     double bad[10] = {-1,-2,3,4,-5,6,7,-8,9,10};

@@ -4,9 +4,9 @@
 
 ## Records
 
-* [AutonomousCargoQuadrupedRobot](AutonomousCargoQuadrupedRobot.md)
-* [CargoQuadrupedRobot](CargoQuadrupedRobot.md)
-* [QuadrupedRobot](QuadrupedRobot.md)
+* [AutonomousCargoQuadrupedRobot](auto_cargo.md)
+* [CargoQuadrupedRobot](cargo.md)
+* [QuadrupedRobot](quad.md)
 * [Robot](Robot.md)
 
 

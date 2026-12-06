@@ -1,9 +1,6 @@
-// Задание 7.I: демонстрация геттеров и const-корректности.
 #include "robot.h"
 #include <iostream>
 
-// Функция принимает константную ссылку: объект только читается,
-// поэтому доступны только const-методы (геттеры).
 void printInfo(const QuadrupedRobot& r) {
     std::cout << "  id=" << r.getId()
               << " name=" << r.getName()
@@ -20,15 +17,13 @@ int main() {
     std::cout << "--- вызов геттеров через const-функцию ---\n";
     printInfo(r);
 
-    // const-объект: можно вызывать ТОЛЬКО const-методы
     std::cout << "--- const-объект ---\n";
     const QuadrupedRobot& cr = r;
-    std::cout << "  name=" << cr.getName() << "\n";   // const-геттер: OK
-    // cr.setName("X");  // ошибка компиляции: сеттер не const — так и задумано
+    std::cout << "  name=" << cr.getName() << "\n";
 
     std::cout << "--- сеттеры ---\n";
     r.setBatteryLevel(77.0);
-    r.setTodayDistance(-3.0);          // нормализуется в 0
+    r.setTodayDistance(-3.0);
     std::cout << "  battery=" << r.getBatteryLevel()
               << " today=" << r.getTodayDistance() << "\n";
 

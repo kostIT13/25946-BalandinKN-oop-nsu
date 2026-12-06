@@ -1,7 +1,7 @@
-#include "autonomous_robot.h"
-#include "cargo_autonomous_robot.h"
-#include "cargo_robot.h"
-#include "diamond_problem.h"
+#include "auto.h"
+#include "auto_cargo.h"
+#include "cargo.h"
+#include "diamond.h"
 #include "robot.h"
 
 #include <iostream>
@@ -117,7 +117,7 @@ int main() {
                  "    name arguments of CargoRobot/AutonomousRobot are ignored"
                  " here;\n"
                  "  - unqualified r.getName() compiles again (see the note on\n"
-                 "    diamond_ambiguity.cpp for the broken variant).\n";
+                 "    ambiguous.cpp for the broken variant).\n";
     alive("end of main");
     return 0;
 }

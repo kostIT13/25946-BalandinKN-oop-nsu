@@ -4,7 +4,6 @@
 #include <stdexcept>
 #include <utility>
 
-// ============================ RobotUnit (композиция) ========================
 
 RobotUnit::RobotUnit(const std::string& name, int count) : name_(name) {
     if (count < MIN_SIZE || count > MAX_SIZE)
@@ -14,7 +13,6 @@ RobotUnit::RobotUnit(const std::string& name, int count) : name_(name) {
     std::cout << "  [RobotUnit '" << name_ << "] composing " << count
               << " robots (unit owns them)\n";
     for (int i = 0; i < count; ++i) {
-        // робот создаётся ЗДЕСЬ и живёт ровно пока живо отделение
         squad_.emplace_back("CMP-" + std::to_string(i + 1),
                             "Unit-" + std::to_string(i + 1), 100.0, "standby",
                             0.0, nullptr);
@@ -24,7 +22,6 @@ RobotUnit::RobotUnit(const std::string& name, int count) : name_(name) {
 RobotUnit::~RobotUnit() {
     std::cout << "  [~RobotUnit '" << name_
               << "'] destroying owned robots (they cannot outlive the unit)\n";
-    // vector<QuadrupedRobot> уничтожит роботов сам — это и есть композиция
 }
 
 RobotUnit::RobotUnit(const RobotUnit& other)
@@ -36,7 +33,7 @@ RobotUnit::RobotUnit(const RobotUnit& other)
 RobotUnit& RobotUnit::operator=(const RobotUnit& other) {
     if (this != &other) {
         name_ = other.name_;
-        squad_ = other.squad_;   // присваивание vector копирует роботов
+        squad_ = other.squad_;
         std::cout << "  [RobotUnit '" << name_ << "'] copy assign\n";
     }
     return *this;
@@ -65,14 +62,13 @@ void RobotUnit::rollCall() const {
 
 QuadrupedRobot RobotUnit::retirementCopy(std::size_t i) const {
     const int originalUid = squad_.at(i).getUid();
-    QuadrupedRobot out = squad_.at(i);   // копия: оригинал остаётся владельцу
+    QuadrupedRobot out = squad_.at(i);
     std::cout << "  [RobotUnit '" << name_ << "'] retired a COPY of #"
               << originalUid << " (original #" << originalUid
               << " still owned by the unit)\n";
     return out;
 }
 
-// ============================ RobotSquad (агрегация) ========================
 
 RobotSquad::RobotSquad(const std::string& name) : name_(name) {
     std::cout << "  [RobotSquad '" << name_

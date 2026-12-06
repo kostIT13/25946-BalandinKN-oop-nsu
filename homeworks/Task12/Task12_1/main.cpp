@@ -1,6 +1,6 @@
-#include "autonomous_cargo_quadruped_robot.h"
-#include "cargo_quadruped_robot.h"
-#include "quadruped_robot.h"
+#include "auto_cargo.h"
+#include "cargo.h"
+#include "quad.h"
 #include "robot.h"
 
 #include <iostream>
@@ -27,7 +27,7 @@ int main() {
                  "  AutonomousCargoQuadrupedRobot\n"
                  "  Robot::move() is pure virtual, so Robot has NO array"
                  " element:\n"
-                 "  'Robot r;' does not compile (not_allowed_example.cpp)."
+                 "  'Robot r;' does not compile (invalid.cpp)."
                  " Every\n"
                  "  concrete class of the chain is present in the array below,"
                  " and any\n"
